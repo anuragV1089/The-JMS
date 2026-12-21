@@ -24,19 +24,7 @@ const cookieParser = require("cookie-parser");
 //Error Handling
 const ExpressError = require("./utils/ExpressError");
 //Redis
-require("./config/redis");
-
-main()
-  .then((res) => {
-    console.log(`Connected to Database`);
-  })
-  .catch((err) => {
-    console.log(err);
-  });
-
-async function main() {
-  mongoose.connect(process.env.MONGODB_URL);
-}
+const redisClient = require("./config/redis");
 
 const corsOptions = {
   origin: process.env.CLIENT_SIDE_URL,
@@ -68,6 +56,21 @@ app.use((err, req, res, next) => {
   res.status(statusCode).json({ message: message });
 });
 
-app.listen(process.env.PORT, () => {
-  console.log(`app is listening on ${process.env.PORT}`);
-});
+async function startServer() {
+  try {
+    await mongoose.connect(process.env.MONGODB_URL);
+    console.log("Connected to MongoDB");
+
+    await redisClient.connect();
+    console.log("Connected to Redis");
+
+    app.listen(process.env.PORT, () => {
+      console.log(`App listening on port ${process.env.PORT}`);
+    });
+  } catch (err) {
+    console.error("Application startup failed:", err);
+    process.exit(1);
+  }
+}
+
+startServer();
