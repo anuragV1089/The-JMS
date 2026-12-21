@@ -9,8 +9,9 @@ main()
     console.log(err);
   });
 
-async function main() {
-  mongoose.connect("mongodb://127.0.0.1:27017/JMS");
+async function connectDB() {
+  await mongoose.connect(process.env.MONGODB_URL);
+  console.log("Connected to MongoDB");
 }
 
 try {
