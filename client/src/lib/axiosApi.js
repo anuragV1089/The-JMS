@@ -11,6 +11,9 @@ export const getAccessToken = (token) => {
 const api = axios.create({
   baseURL: backendApi,
   withCredentials: true,
+  headers: {
+    "ngrok-skip-browser-warning": "true",
+  },
 });
 
 api.interceptors.request.use(
