@@ -3,18 +3,16 @@ const { createClient } = require("redis");
 const redisClient = createClient({
   socket: {
     host: process.env.REDIS_HOST,
-    port: parseInt(process.env.REDIS_PORT, 10),
+    port: Number(process.env.REDIS_PORT),
   },
 });
 
 redisClient.on("error", (err) => {
-  console.log(`Redis not connected!`);
+  console.error("Redis error:", err);
 });
 
-redisClient.on("connect", () => console.log(`Connected to redis as well!`));
-
-(async () => {
-  await redisClient.connect();
-})();
+redisClient.on("connect", () => {
+  console.log("Connected to Redis");
+});
 
 module.exports = redisClient;
